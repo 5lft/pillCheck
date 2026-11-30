@@ -1,8 +1,10 @@
+import 'package:pill_check/domain/entities/dose_event.dart';
 import 'package:pill_check/domain/entities/dose_time.dart';
-import 'package:pill_check/domain/entities/intake_record.dart';
+import 'package:pill_check/domain/entities/life_schedule.dart';
 import 'package:pill_check/domain/entities/medication.dart';
 import 'package:pill_check/domain/entities/reminder_response.dart';
-import 'package:pill_check/domain/repositories/intake_repository.dart';
+import 'package:pill_check/domain/repositories/dose_event_repository.dart';
+import 'package:pill_check/domain/repositories/life_schedule_repository.dart';
 import 'package:pill_check/domain/repositories/medication_repository.dart';
 import 'package:pill_check/domain/services/reminder_scheduler.dart';
 
@@ -28,10 +30,10 @@ class FakeMedicationRepository implements MedicationRepository {
   Future<void> delete(int id) async => _items.remove(id);
 }
 
-class FakeIntakeRepository implements IntakeRepository {
-  final records = <IntakeRecord>[];
+class FakeDoseEventRepository implements DoseEventRepository {
+  final records = <DoseEvent>[];
 
-  bool _same(IntakeRecord r, int medicationId, DateTime date, DoseTime time) =>
+  bool _same(DoseEvent r, int medicationId, DateTime date, DoseTime time) =>
       r.medicationId == medicationId &&
       r.date.year == date.year &&
       r.date.month == date.month &&
@@ -39,7 +41,7 @@ class FakeIntakeRepository implements IntakeRepository {
       r.time == time;
 
   @override
-  Future<List<IntakeRecord>> getByDate(DateTime date) async => records
+  Future<List<DoseEvent>> getByDate(DateTime date) async => records
       .where(
         (r) =>
             r.date.year == date.year &&
@@ -49,12 +51,12 @@ class FakeIntakeRepository implements IntakeRepository {
       .toList();
 
   @override
-  Future<void> save(IntakeRecord record) async {
+  Future<void> save(DoseEvent event) async {
     records
       ..removeWhere(
-        (r) => _same(r, record.medicationId, record.date, record.time),
+        (r) => _same(r, event.medicationId, event.date, event.time),
       )
-      ..add(record);
+      ..add(event);
   }
 
   @override
@@ -70,6 +72,16 @@ class FakeIntakeRepository implements IntakeRepository {
       records.removeWhere((r) => r.medicationId == medicationId);
 }
 
+class FakeLifeScheduleRepository implements LifeScheduleRepository {
+  LifeSchedule schedule = LifeSchedule.defaults;
+
+  @override
+  Future<LifeSchedule> get() async => schedule;
+
+  @override
+  Future<void> save(LifeSchedule schedule) async => this.schedule = schedule;
+}
+
 class FakeReminderScheduler implements ReminderScheduler {
   final scheduled = <int>{};
 
@@ -80,7 +92,7 @@ class FakeReminderScheduler implements ReminderScheduler {
   Future<bool> requestPermission() async => true;
 
   @override
-  Future<void> schedule(Medication medication) async =>
+  Future<void> schedule(Medication medication, LifeSchedule schedule) async =>
       scheduled.add(medication.id!);
 
   @override

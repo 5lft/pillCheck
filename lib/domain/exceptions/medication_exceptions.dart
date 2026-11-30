@@ -2,7 +2,13 @@ sealed class MedicationException implements Exception {
   const MedicationException();
 }
 
-enum MedicationValidationError { emptyName, noTimes, tooManyTimes, noWeekdays }
+enum MedicationValidationError {
+  emptyName,
+  noTimes,
+  tooManyTimes,
+  noWeekdays,
+  fixedTimeRequired,
+}
 
 class MedicationValidationException extends MedicationException {
   const MedicationValidationException(this.error);

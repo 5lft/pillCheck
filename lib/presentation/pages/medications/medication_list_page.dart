@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../domain/entities/life_schedule.dart';
 import '../../../domain/entities/medication.dart';
+import '../../providers/life_schedule_providers.dart';
 import '../../providers/medication_providers.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/weekday_format.dart';
+import '../settings/life_schedule_page.dart';
 import 'medication_form_page.dart';
 
 class MedicationListPage extends ConsumerWidget {
@@ -16,6 +19,8 @@ class MedicationListPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final medications = ref.watch(medicationsProvider);
     final count = medications.value?.length ?? 0;
+    final schedule =
+        ref.watch(lifeScheduleProvider).value ?? LifeSchedule.defaults;
 
     return Column(
       children: [
@@ -23,6 +28,11 @@ class MedicationListPage extends ConsumerWidget {
           eyebrow: count > 0 ? '$count개 복용 중' : null,
           title: '내 약',
           actions: [
+            HeaderIconButton(
+              icon: Icons.schedule_rounded,
+              tooltip: '생활시간 설정',
+              onPressed: () => LifeSchedulePage.open(context),
+            ),
             HeaderIconButton(
               icon: Icons.add_rounded,
               tooltip: '약 추가',
@@ -56,6 +66,7 @@ class MedicationListPage extends ConsumerWidget {
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, i) => _MedicationCard(
                       medication: list[i],
+                      schedule: schedule,
                       onTap: () =>
                           MedicationFormPage.open(context, initial: list[i]),
                     ),
@@ -68,9 +79,14 @@ class MedicationListPage extends ConsumerWidget {
 }
 
 class _MedicationCard extends StatelessWidget {
-  const _MedicationCard({required this.medication, required this.onTap});
+  const _MedicationCard({
+    required this.medication,
+    required this.schedule,
+    required this.onTap,
+  });
 
   final Medication medication;
+  final LifeSchedule schedule;
   final VoidCallback onTap;
 
   @override
@@ -135,7 +151,7 @@ class _MedicationCard extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  for (final time in medication.times)
+                  for (final spec in medication.doseTimes)
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -155,7 +171,7 @@ class _MedicationCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            time.label,
+                            spec.resolve(schedule)?.label ?? spec.label(),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,

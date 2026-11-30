@@ -1,3 +1,4 @@
+import '../entities/life_schedule.dart';
 import '../entities/medication.dart';
 import '../entities/reminder_response.dart';
 
@@ -8,8 +9,8 @@ abstract interface class ReminderScheduler {
 
   Future<bool> requestPermission();
 
-  /// 해당 약의 기존 알림을 지우고 다시 예약한다.
-  Future<void> schedule(Medication medication);
+  /// 해당 약의 기존 알림을 지우고, 생활시간표로 계산한 시각에 다시 예약한다.
+  Future<void> schedule(Medication medication, LifeSchedule schedule);
 
   Future<void> cancel(int medicationId);
 

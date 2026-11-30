@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../domain/entities/dose_slot.dart';
+import '../../domain/entities/dose_status.dart';
 
 /// 복용 항목들을 하나의 흰 카드 안에 구분선으로 묶어 보여준다.
 class DoseList extends StatelessWidget {
@@ -56,19 +57,29 @@ class DoseTile extends StatelessWidget {
     final theme = Theme.of(context);
     final p = AppPalette.of(context);
     final taken = slot.isTaken;
-    final missed = slot.isMissed(now);
+    final resolved = slot.resolveStatus(now);
+    final missed = resolved == DoseStatus.missed ||
+        resolved == DoseStatus.unconfirmed;
 
     final String status;
     final Color statusColor;
-    if (taken) {
-      status = '${DateFormat('HH:mm').format(slot.record!.takenAt)}에 먹었어요';
-      statusColor = p.accent;
-    } else if (missed) {
-      status = '아직 안 먹었어요';
-      statusColor = p.danger;
-    } else {
-      status = '예정';
-      statusColor = p.textSecondary;
+    switch (resolved) {
+      case DoseStatus.taken:
+        status = '${DateFormat('HH:mm').format(slot.event!.confirmedAt)}에 먹었어요';
+        statusColor = p.accent;
+      case DoseStatus.missed:
+        status = '안 먹었어요';
+        statusColor = p.danger;
+      case DoseStatus.unconfirmed:
+        status = '아직 안 먹었어요';
+        statusColor = p.danger;
+      case DoseStatus.snoozed:
+        status = '미뤘어요';
+        statusColor = p.textSecondary;
+      case DoseStatus.scheduled:
+      case DoseStatus.notifying:
+        status = '예정';
+        statusColor = p.textSecondary;
     }
 
     final memo = slot.medication.memo;

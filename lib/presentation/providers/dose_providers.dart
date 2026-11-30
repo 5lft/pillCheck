@@ -65,7 +65,12 @@ class DoseController extends Notifier<void> {
   void build() {}
 
   Future<void> toggle(DoseSlot slot) async {
-    await ref.read(toggleIntakeProvider).call(slot);
+    await ref.read(setDoseStatusProvider).toggleTaken(slot);
+    _refresh();
+  }
+
+  Future<void> markMissed(DoseSlot slot) async {
+    await ref.read(setDoseStatusProvider).markMissed(slot);
     _refresh();
   }
 

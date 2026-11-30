@@ -1,10 +1,10 @@
+import '../entities/dose_event.dart';
 import '../entities/dose_time.dart';
-import '../entities/intake_record.dart';
 
-abstract interface class IntakeRepository {
-  Future<List<IntakeRecord>> getByDate(DateTime date);
+abstract interface class DoseEventRepository {
+  Future<List<DoseEvent>> getByDate(DateTime date);
 
-  Future<void> save(IntakeRecord record);
+  Future<void> save(DoseEvent event);
 
   Future<void> remove({
     required int medicationId,
