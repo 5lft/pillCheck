@@ -6,6 +6,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../domain/entities/dose_time.dart';
+import '../../domain/entities/life_schedule.dart';
 import '../../domain/entities/medication.dart';
 import '../../domain/entities/reminder_response.dart';
 import '../../domain/services/reminder_scheduler.dart';
@@ -101,12 +102,13 @@ class LocalNotificationReminderScheduler implements ReminderScheduler {
   }
 
   @override
-  Future<void> schedule(Medication medication) async {
+  Future<void> schedule(Medication medication, LifeSchedule schedule) async {
     final medicationId = medication.id!;
     await cancel(medicationId);
 
-    for (var i = 0; i < medication.times.length; i++) {
-      final time = medication.times[i];
+    final times = medication.resolvedTimes(schedule);
+    for (var i = 0; i < times.length; i++) {
+      final time = times[i];
       if (medication.isEveryDay) {
         await _scheduleRepeating(
           id: _notificationId(medicationId, i, 0),
